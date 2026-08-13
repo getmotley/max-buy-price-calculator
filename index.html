@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Max Buy Price Calculator — the most you can pay and still profit</title>
+<meta name="description" content="Free reverse-margin calculator for resellers. Enter your sale price, the marketplace fees and the profit you want, and see the most you can pay for stock and still hit that profit. No signup.">
+<link rel="canonical" href="https://getmotley.github.io/max-buy-price-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://getmotley.github.io/max-buy-price-calculator/">
+<meta property="og:title" content="Max Buy Price Calculator (reverse margin)">
+<meta property="og:description" content="Work backwards from your target profit to the most you can pay for stock. Free, no signup.">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#FF4D00">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 42'%3E%3Crect width='42' height='42' fill='%23F4EFE6'/%3E%3Ccircle cx='11' cy='11' r='8' fill='%23111'/%3E%3Crect x='24' y='3' width='15' height='15' transform='rotate(45 31 10)' fill='%23FF4D00'/%3E%3Cpath d='M3 39 L11 24 L19 39 Z' fill='%23FF4D00'/%3E%3Crect x='25' y='24' width='15' height='15' fill='%23111'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;900&family=Familjen+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--paper:#F4EFE6;--card:#FBF7EF;--ink:#111111;--cut:#FF4D00;--muted:#6a6459}
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:"Familjen Grotesk",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+  .disp{font-family:"Archivo","Familjen Grotesk",sans-serif;font-weight:900;font-stretch:125%;letter-spacing:-.02em;line-height:.98;text-transform:uppercase}
+  .num{font-variant-numeric:tabular-nums lining-nums}
+  a{color:var(--ink)}
+  .wrap{max-width:720px;margin:0 auto;padding:0 20px}
+  .top{display:flex;align-items:center;justify-content:space-between;padding:20px 0}
+  .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+  .brand .name{font-family:"Archivo",sans-serif;font-weight:900;font-stretch:125%;font-size:19px;letter-spacing:.02em;text-transform:uppercase}
+  .top .back{font-size:13px;font-weight:600;color:var(--muted);text-decoration:none}
+  .top .back:hover{color:var(--ink)}
+  h1{font-size:clamp(28px,6vw,48px);margin:18px 0 4px}
+  h1 .o{color:var(--cut)}
+  .lead{color:var(--muted);font-size:16.5px;margin:0 0 22px;max-width:54ch}
+  .card{border:3px solid var(--ink);background:var(--card);box-shadow:8px 8px 0 var(--ink);padding:22px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:520px){.grid{grid-template-columns:1fr}}
+  label{display:block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:6px}
+  .inwrap{display:flex;align-items:stretch;border:3px solid var(--ink);background:#fff}
+  .inwrap .cur{display:flex;align-items:center;padding:0 11px;font-weight:700;font-size:14px;background:var(--ink);color:var(--paper)}
+  .inwrap input{flex:1;min-width:0;border:0;padding:12px;font-family:"Familjen Grotesk",sans-serif;font-weight:600;font-size:17px;color:var(--ink)}
+  .inwrap input:focus{outline:none}
+  .inwrap:focus-within{box-shadow:4px 4px 0 var(--cut)}
+  .out{margin-top:22px;border-top:3px dashed var(--ink);padding-top:18px}
+  .line{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-bottom:1px solid #1112;font-size:14.5px}
+  .line span:first-child{color:var(--muted)}
+  .line span:last-child{font-weight:600}
+  .payoff{margin:20px 0 2px}
+  .payoff .lab{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+  .payoff .big{font-size:clamp(46px,11vw,82px)}
+  .payoff .big.neg{color:var(--cut)}
+  .mgn{color:var(--muted);font-size:14px;margin-top:2px}
+  .mgn b{color:var(--ink)}
+  section{margin:44px 0 0}
+  h2{font-family:"Archivo",sans-serif;font-weight:900;font-stretch:118%;text-transform:uppercase;font-size:clamp(22px,4.5vw,32px);margin:0 0 12px}
+  h2 .o{color:var(--cut)}
+  .note{color:#3a3833;font-size:15px;margin:0;line-height:1.6}
+  .note b{color:var(--ink)}
+  details{border:3px solid var(--ink);background:var(--card);margin-top:12px}
+  summary{cursor:pointer;padding:14px 16px;font-weight:700;list-style:none;position:relative}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"+";position:absolute;right:16px;top:12px;color:var(--cut);font-weight:900;font-size:20px}
+  details[open] summary::after{content:"\2013"}
+  details .body{padding:0 16px 15px;color:#3a3833;font-size:14.5px}
+  .also{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+  .also a{border:3px solid var(--ink);background:var(--card);padding:11px 16px;font-weight:700;font-size:14px;text-decoration:none;box-shadow:4px 4px 0 var(--ink)}
+  .also a:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+  .also a .o{color:var(--cut)}
+  footer{margin:48px 0 60px;padding-top:18px;border-top:3px solid var(--ink);font-size:13px;color:var(--muted);line-height:1.55}
+  footer b{color:var(--ink);font-family:"Archivo",sans-serif;font-weight:900;font-stretch:112%;text-transform:uppercase}
+  footer a{color:var(--ink);font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <a class="brand" href="https://getmotley.github.io/">
+      <svg width="30" height="30" viewBox="0 0 42 42" aria-hidden="true">
+        <circle cx="11" cy="11" r="8" fill="#111"/><rect x="24" y="3" width="15" height="15" transform="rotate(45 31 10)" fill="#FF4D00"/>
+        <path d="M3 39 L11 24 L19 39 Z" fill="#FF4D00"/><rect x="25" y="24" width="15" height="15" fill="#111"/>
+      </svg>
+      <span class="name">Motley</span>
+    </a>
+    <a class="back" href="https://getmotley.github.io/">&larr; all tools</a>
+  </div>
+
+  <h1 class="disp">Max Buy Price <span class="o">Calculator</span></h1>
+  <p class="lead">Work backwards. Enter the price you will sell at, the fees, and the profit you want, and see the most you can pay for the item and still hit it. Free, no signup.</p>
+
+  <div class="card">
+    <div class="grid">
+      <div><label for="sale">Sale price</label><div class="inwrap"><span class="cur">$</span><input id="sale" class="num" type="number" min="0" step="0.01" value="60.00" inputmode="decimal"></div></div>
+      <div><label for="profit">Profit you want</label><div class="inwrap"><span class="cur">$</span><input id="profit" class="num" type="number" min="0" step="0.01" value="20.00" inputmode="decimal"></div></div>
+      <div><label for="feepct">Marketplace fee (%)</label><div class="inwrap"><span class="cur">%</span><input id="feepct" class="num" type="number" min="0" step="0.01" value="13.6" inputmode="decimal"></div></div>
+      <div><label for="feefix">Fixed fee per order</label><div class="inwrap"><span class="cur">$</span><input id="feefix" class="num" type="number" min="0" step="0.01" value="0.40" inputmode="decimal"></div></div>
+      <div><label for="other">Other costs (shipping, packaging)</label><div class="inwrap"><span class="cur">$</span><input id="other" class="num" type="number" min="0" step="0.01" value="0.00" inputmode="decimal"></div></div>
+    </div>
+    <div class="out" id="out" aria-live="polite"></div>
+  </div>
+
+  <section>
+    <h2>How it <span class="o">works</span></h2>
+    <p class="note">The most you can pay is what is left of the sale price after the marketplace takes its cut, you cover any shipping and packaging, and you keep the profit you wanted: <b>max buy = sale &minus; fees &minus; other costs &minus; profit</b>. Set the fee percentage and fixed fee to your marketplace: Etsy is roughly 6.5% + 3% + $0.45, eBay about 13.6% + $0.40, PayPal 2.99% + $0.49. Use the matching Motley calculator if you are not sure of the fee.</p>
+  </section>
+
+  <section>
+    <h2>Frequently asked <span class="o">questions</span></h2>
+    <details><summary>What is a max buy price?</summary><div class="body">It is the highest price you can pay for an item and still make the profit you want after you sell it and pay the fees. It stops you overpaying for stock. Buy at or below this number and your target profit is safe.</div></details>
+    <details><summary>What fee percentage should I use?</summary><div class="body">Use your marketplace's fee. Roughly: Etsy about 9.5% + $0.45, eBay about 13.6% + $0.40, PayPal 2.99% + $0.49. Motley has a dedicated calculator for each if you want the exact figure, then bring the total back here.</div></details>
+    <details><summary>Why did it show a negative number?</summary><div class="body">If the most you can pay comes out below zero, the sale price is too low to cover the fees, your other costs and the profit you asked for. Either raise the sale price, lower the target profit, or walk away from the deal.</div></details>
+  </section>
+
+  <div class="also">
+    <a href="https://getmotley.github.io/ebay-fee-calculator/">eBay fee <span class="o">calculator</span> &rarr;</a>
+    <a href="mailto:cairns.motley.crew@gmail.com?subject=Max%20buy%20price%20calculator%20feedback">Spotted a wrong number? <span class="o">Tell us</span></a>
+  </div>
+
+  <footer>
+    <p><b>Motley</b> &nbsp; free tools for people who sell online &nbsp;&middot;&nbsp; <a href="https://getmotley.github.io/">getmotley.github.io</a>. A guide, not financial advice.</p>
+  </footer>
+
+</div>
+
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"WebApplication","name":"Max Buy Price Calculator","url":"https://getmotley.github.io/max-buy-price-calculator/","applicationCategory":"BusinessApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},
+{"@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"What is a max buy price?","acceptedAnswer":{"@type":"Answer","text":"The highest price you can pay for an item and still make your target profit after selling it and paying the fees. Buy at or below it and your profit is safe."}},
+{"@type":"Question","name":"What fee percentage should I use?","acceptedAnswer":{"@type":"Answer","text":"Your marketplace's fee: roughly Etsy 9.5% + $0.45, eBay 13.6% + $0.40, PayPal 2.99% + $0.49."}},
+{"@type":"Question","name":"Why did it show a negative number?","acceptedAnswer":{"@type":"Answer","text":"The sale price is too low to cover fees, other costs and the profit you asked for. Raise the sale price, lower the target profit, or skip the deal."}}]}]}
+</script>
+
+<script>
+function maxBuy(sale, profit, feePct, feeFix, other){
+  var r2=function(x){return Math.round(x*100)/100};
+  var fees=r2(sale*feePct/100 + feeFix);
+  var maxbuy=r2(sale - fees - other - profit);
+  var margin= sale>0 ? profit/sale*100 : 0;
+  return {fees:fees, maxbuy:maxbuy, margin:margin};
+}
+var $=function(id){return document.getElementById(id)};
+function money(x){return (x<0?'-$':'$')+Math.abs(x).toFixed(2)}
+function line(l,v){return '<div class="line"><span>'+l+'</span><span>'+money(v)+'</span></div>'}
+function render(){
+  var sale=+$('sale').value||0, profit=+$('profit').value||0, feePct=+$('feepct').value||0, feeFix=+$('feefix').value||0, other=+$('other').value||0;
+  var r=maxBuy(sale, profit, feePct, feeFix, other);
+  $('out').innerHTML=
+    line('Marketplace fees', r.fees)+
+    line('Other costs', other)+
+    line('Profit you keep', profit)+
+    '<div class="payoff"><div class="lab">Most you can pay for the item</div><div class="big disp num'+(r.maxbuy<0?' neg':'')+'">'+money(r.maxbuy)+'</div>'+
+    '<div class="mgn num">that leaves a <b>'+r.margin.toFixed(1)+'%</b> profit margin on the '+money(sale)+' sale</div></div>';
+}
+['sale','profit','feepct','feefix','other'].forEach(function(id){$(id).addEventListener('input',render)});
+render();
+</script>
+</body>
+</html>
